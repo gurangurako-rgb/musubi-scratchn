@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MusubI｜毎日挑戦！星の導きスクラッチ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Shippori+Mincho:wght@500;700;800&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-deep: #070917;
+      --bg-mid: #121738;
+      --gold-light: #fff3c4;
+      --gold-main: #e5c158;
+      --gold-dark: #9e7724;
+      --line-green: #06c755;
+      --line-green-dark: #05a847;
+      --text-main: #f8f6ef;
+      --text-sub: #c6cae0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      min-height: 100dvh;
+      background: radial-gradient(circle at 50% 18%, #1e2554 0%, #0d112b 52%, #060814 100%);
+      color: var(--text-main);
+      font-family: 'Noto Sans JP', sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 18px 16px 32px;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* 背景の星空・星座装飾 */
+    .starfield {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        radial-gradient(1.5px 1.5px at 12% 15%, rgba(255, 245, 200, 0.85) 50%, transparent 100%),
+        radial-gradient(1px 1px at 28% 8%, rgba(255, 255, 255, 0.7) 50%, transparent 100%),
+        radial-gradient(2px 2px at 78% 12%, rgba(229, 193, 88, 0.9) 50%, transparent 100%),
+        radial-gradient(1.2px 1.2px at 88% 28%, rgba(255, 255, 255, 0.8) 50%, transparent 100%),
+        radial-gradient(1.5px 1.5px at 18% 45%, rgba(255, 243, 196, 0.6) 50%, transparent 100%),
+        radial-gradient(1px 1px at 85% 65%, rgba(255, 255, 255, 0.65) 50%, transparent 100%),
+        radial-gradient(1.8px 1.8px at 10% 82%, rgba(229, 193, 88, 0.7) 50%, transparent 100%),
+        radial-gradient(1.2px 1.2px at 72% 88%, rgba(255, 255, 255, 0.7) 50%, transparent 100%);
+    }
+
+    .container {
+      width: 100%;
+      max-width: 400px;
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* 上部バッジ */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 18px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(16, 130, 74, 0.85), rgba(8, 79, 44, 0.92));
+      border: 1px solid rgba(229, 193, 88, 0.75);
+      box-shadow: 0 0 16px rgba(6, 199, 85, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: #ffffff;
+      margin-bottom: 12px;
+    }
+
+    .badge .sparkle {
+      color: var(--gold-light);
+      font-size: 13px;
+    }
+
+    /* メインタイトル */
+    h1 {
+      font-family: 'Shippori Mincho', serif;
+      font-size: 25px;
+      font-weight: 800;
+      text-align: center;
+      line-height: 1.3;
+      letter-spacing: 0.03em;
+      background: linear-gradient(180deg, #fff8dc 0%, #e5c158 55%, #b88a28 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 2px 10px rgba(229, 193, 88, 0.3));
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-main);
+      text-align: center;
+      margin-bottom: 4px;
+    }
+
+    .sub-note {
+      font-size: 11.5px;
+      color: var(--text-sub);
+      text-align: center;
+      margin-bottom: 14px;
+    }
+
+    /* 残り回数ピル */
+    .status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 14px;
+      font-size: 12px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(229, 193, 88, 0.35);
+      padding: 5px 14px;
+      border-radius: 999px;
+      color: var(--gold-light);
+    }
+
+    /* スクラッチカード外枠（西洋占星術フレーム） */
+    .scratch-frame {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      max-width: 340px;
+      border-radius: 20px;
+      padding: 10px;
+      background: linear-gradient(135deg, #f3d77c 0%, #9b7320 35%, #f7e29c 50%, #8a6318 75%, #e5c158 100%);
+      box-shadow:
+        0 14px 35px rgba(0, 0, 0, 0.65),
+        0 0 28px rgba(229, 193, 88, 0.25);
+      position: relative;
+      margin-bottom: 14px;
+    }
+
+    .scratch-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 13px;
+      background: radial-gradient(circle at 50% 45%, #1d2452 0%, #0d112b 75%, #070918 100%);
+      border: 1.5px solid rgba(229, 193, 88, 0.65);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* 背景の天球図SVG */
+    .zodiac-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0.28;
+      pointer-events: none;
+      animation: slowSpin 70s linear infinite;
+    }
+
+    @keyframes slowSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* 当選・ハズレ結果表示エリア */
+    .result-content {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: 18px 14px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .prize-ribbon {
+      display: inline-block;
+      padding: 4px 16px;
+      border-radius: 4px;
+      background: linear-gradient(90deg, #b88a28, #f7df8b, #b88a28);
+      color: #1c1404;
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: 0.05em;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+      margin-bottom: 12px;
+    }
+
+    .prize-ribbon.miss-ribbon {
+      background: rgba(255, 255, 255, 0.14);
+      color: var(--text-sub);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .prize-main {
+      font-family: 'Shippori Mincho', serif;
+      font-size: 31px;
+      font-weight: 800;
+      line-height: 1.25;
+      background: linear-gradient(180deg, #ffffff 0%, #f7df8b 45%, #d49f2a 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 2px 8px rgba(229, 193, 88, 0.4));
+      margin-bottom: 8px;
+      word-break: keep-all;
+    }
+
+    .prize-main.small-text {
+      font-size: 22px;
+      line-height: 1.4;
+    }
+
+    .prize-main.miss-text {
+      font-size: 19px;
+      line-height: 1.6;
+      background: linear-gradient(180deg, #eef2ff 0%, #b4bce0 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: none;
+    }
+
+    .prize-en {
+      font-family: 'Cinzel', serif;
+      font-size: 10.5px;
+      letter-spacing: 0.18em;
+      color: var(--gold-main);
+      opacity: 0.9;
+    }
+
+    /* スクラッチ銀箔キャンバス */
+    #scratchCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 5;
+      cursor: grab;
+      touch-action: none;
+      transition: opacity 0.45s ease;
+    }
+
+    #scratchCanvas.cleared {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* 合言葉コピーボックス */
+    .keyword-box {
+      width: 100%;
+      max-width: 340px;
+      background: rgba(16, 21, 52, 0.85);
+      border: 1px solid rgba(229, 193, 88, 0.5);
+      border-radius: 14px;
+      padding: 11px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+      transition: all 0.3s ease;
+    }
+
+    .keyword-box.locked {
+      opacity: 0.65;
+    }
+
+    .keyword-box.hidden {
+      display: none;
+    }
+
+    .keyword-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .moon-icon {
+      font-size: 22px;
+      color: var(--gold-main);
+      filter: drop-shadow(0 0 6px rgba(229, 193, 88, 0.5));
+    }
+
+    .keyword-label {
+      font-size: 10.5px;
+      color: var(--text-sub);
+      margin-bottom: 2px;
+    }
+
+    .keyword-value {
+      font-family: 'Cinzel', 'Noto Sans JP', sans-serif;
+      font-size: 19px;
+      font-weight: 700;
+      color: #ffffff;
+      letter-spacing: 0.08em;
+    }
+
+    .copy-btn {
+      padding: 9px 14px;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(180deg, #f8e294 0%, #c9972c 100%);
+      color: #1e1503;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(229, 193, 88, 0.35);
+      white-space: nowrap;
+      transition: transform 0.15s ease, opacity 0.2s ease;
+    }
+
+    .copy-btn:active {
+      transform: scale(0.95);
+    }
+
+    .copy-btn:disabled {
+      background: #474d6b;
+      color: #a3a9c7;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    .copy-btn.copied {
+      background: linear-gradient(180deg, #5ce694 0%, #1ea858 100%);
+      color: #052613;
+    }
+
+    /* 公式LINE誘導ボタン */
+    .line-btn {
+      width: 100%;
+      max-width: 340px;
+      padding: 14px 18px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 243, 196, 0.65);
+      background: linear-gradient(180deg, #12d663 0%, #059e43 100%);
+      color: #ffffff;
+      font-size: 15.5px;
+      font-weight: 800;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 6px 20px rgba(6, 199, 85, 0.4);
+      margin-bottom: 12px;
+      transition: transform 0.15s ease;
+    }
+
+    .line-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* 下部サブアクション（シェア・規約） */
+    .sub-actions {
+      width: 100%;
+      max-width: 340px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .sub-btn {
+      flex: 1;
+      padding: 9px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-main);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: background 0.2s;
+    }
+
+    .sub-btn:active {
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    .or-text {
+      font-size: 11px;
+      color: var(--text-sub);
+    }
+
+    .footer-note {
+      font-size: 11px;
+      color: var(--text-sub);
+      text-align: center;
+      line-height: 1.5;
+    }
+
+    /* モーダル（利用規約） */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 6, 16, 0.82);
+      backdrop-filter: blur(4px);
+      z-index: 50;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 360px;
+      max-height: 82dvh;
+      overflow-y: auto;
+      background: linear-gradient(180deg, #161c42 0%, #0b0e24 100%);
+      border: 1.5px solid var(--gold-main);
+      border-radius: 18px;
+      padding: 22px 18px;
+      color: var(--text-main);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.75);
+    }
+
+    .modal-card h2 {
+      font-family: 'Shippori Mincho', serif;
+      font-size: 18px;
+      color: var(--gold-light);
+      text-align: center;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(229, 193, 88, 0.3);
+    }
+
+    .modal-card h3 {
+      font-size: 13px;
+      color: var(--gold-main);
+      margin: 12px 0 6px;
+    }
+
+    .modal-card ul {
+      padding-left: 18px;
+      font-size: 12px;
+      line-height: 1.65;
+      color: var(--text-sub);
+    }
+
+    .modal-card li {
+      margin-bottom: 6px;
+    }
+
+    .modal-close {
+      width: 100%;
+      margin-top: 16px;
+      padding: 11px;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(180deg, #f8e294 0%, #c9972c 100%);
+      color: #1c1404;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    /* トースト通知 */
+    .toast {
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(15, 20, 48, 0.96);
+      border: 1px solid var(--gold-main);
+      color: var(--gold-light);
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 100;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* 紙吹雪キャンバス */
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 30;
+    }
+  </style>
+</head>
+<body>
+  <div class="starfield"></div>
+  <canvas id="confettiCanvas"></canvas>
+
+  <div class="container">
+    <div class="badge"><span class="sparkle">✦</span> MusubIのお友だち限定</div>
+
+    <h1>毎日挑戦！星の導きスクラッチ</h1>
+    <p class="subtitle">星の配置が告げる 今日のラッキーチャンス！</p>
+    <p class="sub-note">1日1回限定｜出た合言葉をLINEに送ってね！</p>
+
+    <div class="status-bar" id="statusBar">
+      <span>🔮 本日の残り挑戦回数：</span>
+      <strong id="remainingCount">1回</strong>
+    </div>
+
+    <!-- スクラッチ本体 -->
+    <div class="scratch-frame">
+      <div class="scratch-inner">
+        <!-- 西洋占星術ホロスコープ背景 -->
+        <svg class="zodiac-bg" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="100" cy="100" r="92" stroke="#e5c158" stroke-width="1" stroke-dasharray="3 3"/>
+          <circle cx="100" cy="100" r="74" stroke="#e5c158" stroke-width="1.2"/>
+          <circle cx="100" cy="100" r="46" stroke="#e5c158" stroke-width="0.8"/>
+          <polygon points="100,8 179,146 21,146" stroke="#e5c158" stroke-width="0.7" fill="none"/>
+          <polygon points="100,192 179,54 21,54" stroke="#e5c158" stroke-width="0.7" fill="none"/>
+          <line x1="100" y1="4" x2="100" y2="196" stroke="#e5c158" stroke-width="0.5"/>
+          <line x1="4" y1="100" x2="196" y2="100" stroke="#e5c158" stroke-width="0.5"/>
+        </svg>
+
+        <!-- 削った後に現れる結果 -->
+        <div class="result-content" id="resultContent">
+          <div class="prize-ribbon" id="prizeRibbon">抽選中...</div>
+          <div class="prize-main" id="prizeMain">✦ ✦ ✦</div>
+          <div class="prize-en" id="prizeEn">SPECIAL ASTROLOGY GIFT</div>
+        </div>
+
+        <!-- スクラッチ銀箔 -->
+        <canvas id="scratchCanvas"></canvas>
+      </div>
+    </div>
+
+    <!-- 合言葉コピー枠 -->
+    <div class="keyword-box locked" id="keywordBox">
+      <div class="keyword-left">
+        <div class="moon-icon">☪</div>
+        <div>
+          <div class="keyword-label">公式LINEに送る合言葉：</div>
+          <div class="keyword-value" id="keywordText">？？？</div>
+        </div>
+      </div>
+      <button class="copy-btn" id="copyBtn" disabled>合言葉をコピー</button>
+    </div>
+
+    <!-- LINE送信ボタン -->
+    <a href="#" class="line-btn" id="lineBtn" target="_blank" rel="noopener">
+      <span id="lineBtnText">公式LINEに合言葉を送る →</span>
+    </a>
+
+    <!-- シェア＆利用規約 -->
+    <div class="sub-actions">
+      <button class="sub-btn" id="shareBtn">🔗 友達にシェアする</button>
+      <span class="or-text">or</span>
+      <button class="sub-btn" id="termsBtn">📜 利用規約・詳細</button>
+    </div>
+
+    <p class="footer-note">
+      ※1日1回まで挑戦できます<br>
+      ※未登録の方は公式LINEを友だち追加後に合言葉をお送りください
+    </p>
+  </div>
+
+  <!-- 利用規約モーダル -->
+  <div class="modal-overlay" id="termsModal">
+    <div class="modal-card">
+      <h2>利用規約・特典詳細</h2>
+
+      <h3>【参加方法・回数について】</h3>
+      <ul>
+        <li>本スクラッチは1日1回まで無料で挑戦できます。</li>
+        <li>日付が変わると再び挑戦できるようになります。</li>
+      </ul>
+
+      <h3>【特典・クーポンのお受け取りについて】</h3>
+      <ul>
+        <li>1等〜5等が当選された方は、画面に表示された「合言葉」をコピーし、<strong>MusubI公式LINEのトーク画面へメッセージでお送りください</strong>。確認後、クーポンまたは星からのメッセージをお送りします。</li>
+        <li>特典のお受け取りには、MusubI公式LINEの友だち追加が必要です。</li>
+      </ul>
+
+      <h3>【ご利用条件について】</h3>
+      <ul>
+        <li><strong>1回のお申し込み（鑑定）につきご利用いただけるクーポンは1枚まで</strong>となります。</li>
+        <li>他の割引・キャンペーンとの併用はできません。</li>
+        <li>本キャンペーンは予告なく内容の変更や終了をする場合があります。</li>
+      </ul>
+
+      <button class="modal-close" id="closeModalBtn">閉じる</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // ==========================================
+    // ★ここだけご自身の公式LINE URLに書き換えてください★
+    // 例: "https://lin.ee/xxxxxxx"
+    const LINE_URL = "https://lin.ee/your_line_id";
+    // ==========================================
+
+    const PRIZES = [
+      {
+        id: "1st",
+        prob: 0.1,
+        ribbon: "1等｜最優秀賞！",
+        main: "鑑定半額！",
+        en: "SPECIAL ASTROLOGY COUPON",
+        keyword: "R813",
+        isWin: true,
+        confetti: "big",
+        smallText: false
+      },
+      {
+        id: "2nd",
+        prob: 0.4,
+        ribbon: "2等｜星の祝福賞",
+        main: "¥3,000円OFFクーポン！",
+        en: "ASTROLOGY GIFT COUPON",
+        keyword: "Y232",
+        isWin: true,
+        confetti: "medium",
+        smallText: true
+      },
+      {
+        id: "3rd",
+        prob: 2.5,
+        ribbon: "3等｜月の導き賞",
+        main: "¥1,000円OFFクーポン！",
+        en: "ASTROLOGY GIFT COUPON",
+        keyword: "M332",
+        isWin: true,
+        confetti: "small",
+        smallText: true
+      },
+      {
+        id: "4th",
+        prob: 12.0,
+        ribbon: "4等｜星屑ギフト",
+        main: "¥300円OFFクーポン！",
+        en: "LUCKY STAR COUPON",
+        keyword: "R081",
+        isWin: true,
+        confetti: "sparkle",
+        smallText: true
+      },
+      {
+        id: "5th",
+        prob: 15.0,
+        ribbon: "5等｜星のお告げ",
+        main: "星から今日の\nラッキーメッセージ！",
+        en: "DAILY HOROSCOPE MESSAGE",
+        keyword: "M381",
+        isWin: true,
+        confetti: "sparkle",
+        smallText: true
+      },
+      {
+        id: "miss",
+        prob: 70.0,
+        ribbon: "SILENT STARS",
+        main: "今日は星が静かです。\nまた明日チャレンジしてね！",
+        en: "SEE YOU TOMORROW",
+        keyword: "",
+        isWin: false,
+        confetti: "none",
+        smallText: false
+      }
+    ];
+
+    const STORAGE_KEY = "musubi_scratch_state_v2";
+    const MAX_PLAYS_PER_DAY = 1;
+
+    function getTodayStr() {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+    }
+
+    function loadState() {
+      const today = getTodayStr();
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed.date === today) {
+            return parsed;
+          }
+        }
+      } catch (e) {}
+      return {
+        date: today,
+        playsUsed: 0,
+        currentPrize: null,
+        isRevealed: false
+      };
+    }
+
+    function saveState(state) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function drawPrize() {
+      const rand = Math.random() * 100;
+      let cumulative = 0;
+      for (const p of PRIZES) {
+        cumulative += p.prob;
+        if (rand < cumulative) return p;
+      }
+      return PRIZES[PRIZES.length - 1];
+    }
+
+    let state = loadState();
+    let isRevealedInSession = false;
+
+    const canvas = document.getElementById("scratchCanvas");
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    const prizeRibbon = document.getElementById("prizeRibbon");
+    const prizeMain = document.getElementById("prizeMain");
+    const prizeEn = document.getElementById("prizeEn");
+    const keywordBox = document.getElementById("keywordBox");
+    const keywordText = document.getElementById("keywordText");
+    const copyBtn = document.getElementById("copyBtn");
+    const lineBtn = document.getElementById("lineBtn");
+    const lineBtnText = document.getElementById("lineBtnText");
+    const remainingCountEl = document.getElementById("remainingCount");
+    const toastEl = document.getElementById("toast");
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      setTimeout(() => toastEl.classList.remove("show"), 2400);
+    }
+
+    function updateStatusUI() {
+      const rem = Math.max(0, MAX_PLAYS_PER_DAY - state.playsUsed);
+      remainingCountEl.textContent = `${rem}回`;
+    }
+
+    function renderPrizeBehind(prize) {
+      prizeRibbon.textContent = prize.ribbon;
+      prizeMain.innerHTML = prize.main.replace(/\n/g, "<br>");
+      prizeEn.textContent = prize.en;
+
+      prizeRibbon.className = "prize-ribbon" + (prize.isWin ? "" : " miss-ribbon");
+      prizeMain.className = "prize-main" +
+        (!prize.isWin ? " miss-text" : (prize.smallText ? " small-text" : ""));
+    }
+
+    function applyRevealedState(prize, triggerEffect = false) {
+      isRevealedInSession = true;
+      canvas.classList.add("cleared");
+
+      if (prize.isWin) {
+        keywordBox.classList.remove("hidden", "locked");
+        keywordText.textContent = `「${prize.keyword}」`;
+        copyBtn.disabled = false;
+        copyBtn.textContent = "合言葉をコピー";
+        copyBtn.classList.remove("copied");
+        lineBtnText.textContent = "公式LINEに合言葉を送る →";
+        lineBtn.href = LINE_URL;
+      } else {
+        keywordBox.classList.add("hidden");
+        lineBtnText.textContent = "MusubI公式LINEを開く →";
+        lineBtn.href = LINE_URL;
+      }
+
+      if (triggerEffect && prize.isWin) {
+        launchConfetti(prize.confetti);
+      }
+      updateStatusUI();
+    }
+
+    function setupScratchLayer() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.scale(dpr, dpr);
+
+      const w = rect.width;
+      const h = rect.height;
+
+      // ホログラム銀箔グラデーション
+      const grad = ctx.createLinearGradient(0, 0, w, h);
+      grad.addColorStop(0, "#d4d8e8");
+      grad.addColorStop(0.25, "#f5f1de");
+      grad.addColorStop(0.5, "#b7bfd6");
+      grad.addColorStop(0.75, "#ebe3c5");
+      grad.addColorStop(1, "#9aa3bd");
+      ctx.globalCompositeOperation = "source-over";
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      // 繊細な星屑テクスチャ
+      for (let i = 0; i < 90; i++) {
+        const sx = Math.random() * w;
+        const sy = Math.random() * h;
+        const sr = Math.random() * 1.8;
+        ctx.fillStyle = i % 2 === 0 ? "rgba(255,255,255,0.65)" : "rgba(180,150,70,0.35)";
+        ctx.beginPath();
+        ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 飾り枠線
+      ctx.strokeStyle = "rgba(140, 110, 40, 0.55)";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(12, 12, w - 24, h - 24);
+
+      // 太陽・月シンボルと案内文字
+      ctx.fillStyle = "#262b47";
+      ctx.textAlign = "center";
+      ctx.font = "700 22px 'Cinzel', serif";
+      ctx.fillText("☀  SCRATCH HERE  ☽", w / 2, h / 2 - 8);
+
+      ctx.font = "700 14px 'Noto Sans JP', sans-serif";
+      ctx.fillStyle = "#3a4066";
+      ctx.fillText("指で星をこすって削ってね！", w / 2, h / 2 + 22);
+
+      canvas.classList.remove("cleared");
+    }
+
+    function initGame() {
+      lineBtn.href = LINE_URL;
+
+      // すでに今日の分を削り終わっている場合
+      if (state.playsUsed >= MAX_PLAYS_PER_DAY && state.currentPrize && state.isRevealed) {
+        renderPrizeBehind(state.currentPrize);
+        applyRevealedState(state.currentPrize, false);
+        return;
+      }
+
+      // 新しく挑戦できる場合
+      if (!state.currentPrize || state.isRevealed) {
+        state.currentPrize = drawPrize();
+        state.isRevealed = false;
+        saveState(state);
+      }
+
+      isRevealedInSession = false;
+      renderPrizeBehind(state.currentPrize);
+      keywordBox.classList.remove("hidden");
+      keywordBox.classList.add("locked");
+      keywordText.textContent = "？？？";
+      copyBtn.disabled = true;
+      copyBtn.textContent = "合言葉をコピー";
+      copyBtn.classList.remove("copied");
+      lineBtnText.textContent = "公式LINEに合言葉を送る →";
+      updateStatusUI();
+      setupScratchLayer();
+    }
+
+    // スクラッチ削り処理
+    let isDrawing = false;
+
+    function getPos(e) {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return {
+        x: clientX - rect.left,
+        y: clientY - rect.top
+      };
+    }
+
+    function scratchAt(x, y) {
+      if (isRevealedInSession) return;
+      ctx.globalCompositeOperation = "destination-out";
+      ctx.beginPath();
+      ctx.arc(x, y, 24, 0, Math.PI * 2);
+      ctx.fill();
+      checkScratchProgress();
+    }
+
+    let checkThrottle = 0;
+    function checkScratchProgress() {
+      const now = Date.now();
+      if (now - checkThrottle < 140) return;
+      checkThrottle = now;
+
+      const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+      let transparentPixels = 0;
+      const step = 32;
+      let totalSampled = 0;
+
+      for (let i = 3; i < imgData.length; i += 4 * step) {
+        totalSampled++;
+        if (imgData[i] < 128) transparentPixels++;
+      }
+
+      if (transparentPixels / totalSampled > 0.42) {
+        completeScratch();
+      }
+    }
+
+    function completeScratch() {
+      if (isRevealedInSession) return;
+      state.playsUsed += 1;
+      state.isRevealed = true;
+      saveState(state);
+      applyRevealedState(state.currentPrize, true);
+    }
+
+    canvas.addEventListener("mousedown", (e) => {
+      isDrawing = true;
+      const p = getPos(e);
+      scratchAt(p.x, p.y);
+    });
+    window.addEventListener("mousemove", (e) => {
+      if (!isDrawing) return;
+      const p = getPos(e);
+      scratchAt(p.x, p.y);
+    });
+    window.addEventListener("mouseup", () => { isDrawing = false; });
+
+    canvas.addEventListener("touchstart", (e) => {
+      e.preventDefault();
+      isDrawing = true;
+      const p = getPos(e);
+      scratchAt(p.x, p.y);
+    }, { passive: false });
+
+    canvas.addEventListener("touchmove", (e) => {
+      e.preventDefault();
+      if (!isDrawing) return;
+      const p = getPos(e);
+      scratchAt(p.x, p.y);
+    }, { passive: false });
+
+    canvas.addEventListener("touchend", () => { isDrawing = false; });
+
+    // 合言葉コピー
+    copyBtn.addEventListener("click", async () => {
+      if (!state.currentPrize || !state.currentPrize.keyword) return;
+      const kw = state.currentPrize.keyword;
+      try {
+        await navigator.clipboard.writeText(kw);
+      } catch (err) {
+        const ta = document.createElement("textarea");
+        ta.value = kw;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+      }
+      copyBtn.textContent = "コピー完了！";
+      copyBtn.classList.add("copied");
+      showToast(`合言葉「${kw}」をコピーしました！`);
+    });
+
+    // 友達にシェアする（回数増加なし・1日1回限定のまま）
+    document.getElementById("shareBtn").addEventListener("click", () => {
+      const pageUrl = window.location.href;
+      const shareText = `MusubIのお友だち限定「星の導きスクラッチ」✨\n1日1回削って鑑定割引や星からのメッセージが当たるよ！出た合言葉を公式LINEに送ってね🔮\n${pageUrl}`;
+      const lineShareUrl = `https://line.me/R/msg/text/?${encodeURIComponent(shareText)}`;
+      window.open(lineShareUrl, "_blank");
+    });
+
+    // 利用規約モーダル
+    const termsModal = document.getElementById("termsModal");
+    document.getElementById("termsBtn").addEventListener("click", () => {
+      termsModal.classList.add("open");
+    });
+    document.getElementById("closeModalBtn").addEventListener("click", () => {
+      termsModal.classList.remove("open");
+    });
+    termsModal.addEventListener("click", (e) => {
+      if (e.target === termsModal) termsModal.classList.remove("open");
+    });
+
+    // 紙吹雪・キラキラ演出
+    function launchConfetti(level) {
+      if (level === "none") return;
+      const cCanvas = document.getElementById("confettiCanvas");
+      const cCtx = cCanvas.getContext("2d");
+      cCanvas.width = window.innerWidth;
+      cCanvas.height = window.innerHeight;
+
+      const count = level === "big" ? 130 : level === "medium" ? 80 : level === "small" ? 45 : 25;
+      const colors = ["#f7df8b", "#e5c158", "#ffffff", "#7dd3fc", "#f472b6"];
+      const particles = Array.from({ length: count }, () => ({
+        x: Math.random() * cCanvas.width,
+        y: -20 - Math.random() * cCanvas.height * 0.4,
+        w: 6 + Math.random() * 6,
+        h: 4 + Math.random() * 5,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        vy: 2.2 + Math.random() * 3.5,
+        vx: (Math.random() - 0.5) * 2.5,
+        rot: Math.random() * 360,
+        vRot: (Math.random() - 0.5) * 8
+      }));
+
+      let frames = 0;
+      function animate() {
+        frames++;
+        cCtx.clearRect(0, 0, cCanvas.width, cCanvas.height);
+        particles.forEach((p) => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vRot;
+          cCtx.save();
+          cCtx.translate(p.x, p.y);
+          cCtx.rotate((p.rot * Math.PI) / 180);
+          cCtx.fillStyle = p.color;
+          cCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          cCtx.restore();
+        });
+        if (frames < 170) {
+          requestAnimationFrame(animate);
+        } else {
+          cCtx.clearRect(0, 0, cCanvas.width, cCanvas.height);
+        }
+      }
+      animate();
+    }
+
+    window.addEventListener("load", initGame);
+  </script>
+</body>
+</html>
